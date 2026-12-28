@@ -14,11 +14,14 @@ const PADS = {
   1: [21, 37, 30], 2: [21, 36, 29], 3: [63, 34, 27], 4: [63, 33, 26],
   5: [108, 31, 25], 6: [108, 30, 24], 7: [154, 29, 23], 8: [154, 28, 22],
 };
+// Some pans sit turned an eighth: pad 1 straight in front, pad 8 at the far side.
+const TURNED = { 1: 0, 2: 45, 3: 45, 4: 90, 5: 90, 6: 135, 7: 135, 8: 180 };
 const REST = { L: [-92, 158], R: [92, 158] };
 
-export function place(note, mirror) {
+export function place(note, mirror, turned) {
   if (note === 'D') return { x: 0, y: 0, rx: 45, ry: 45, rot: 0 };
-  const [deg, rx, ry] = PADS[note];
+  const [paired, rx, ry] = PADS[note];
+  const deg = turned ? TURNED[note] : paired;
   const side = (Number(note) % 2 ? 1 : -1) * (mirror ? -1 : 1);
   const a = deg * Math.PI / 180;
   return { x: side * 131 * Math.sin(a), y: 131 * Math.cos(a), rx, ry, rot: -side * deg };
@@ -38,8 +41,8 @@ const NAILS = `<path d="M0 5.5 L0 8" stroke-width="7"/>`;
 let uid = 0;
 
 export class Pan {
-  constructor(host, { mirror = false, hands = true, label = 'Handpan' } = {}) {
-    this.mirror = mirror;
+  constructor(host, { mirror = false, turned = false, hands = true, label = 'Handpan' } = {}) {
+    this.mirror = mirror; this.turned = turned;
     const id = this.id = 'p' + uid++;
     const svg = this.svg = el('svg', { viewBox: '-204 -204 408 408', class: 'pan', role: 'group', 'aria-label': label });
     svg.innerHTML = `
@@ -76,7 +79,7 @@ export class Pan {
   }
 
   addPad(n) {
-    const p = place(n, this.mirror);
+    const p = place(n, this.mirror, this.turned);
     const t = `translate(${p.x} ${p.y}) rotate(${p.rot})`;
     const g = el('g', { class: 'pad', 'data-note': n, role: 'button', tabindex: 0, 'aria-label': n === 'D' ? 'Ding' : 'Pad ' + n }, this.padsG);
     const inner = el('g', { transform: t }, g);

@@ -6,7 +6,7 @@
 import { NOTES, freq } from './tunes.js';
 import { audioContext, setSession } from './audio.js';
 
-const POLL = 25, HISTORY = 18, SETTLE = 260;
+const POLL = 25, HISTORY = 18, SETTLE = 260, HOLD = 7;
 
 export class Listener {
   constructor(onHeard) { this.onHeard = onHeard; this.active = false; }
@@ -49,7 +49,7 @@ export class Listener {
   /** Forget what is ringing now and wait for a fresh strike. */
   reset(ms = SETTLE) {
     this.quietUntil = performance.now() + ms;
-    this.past = []; this.clicks = []; this.onsetAt = 0;
+    this.past = []; this.clicks = []; this.held = {}; this.onsetAt = 0;
   }
 
   poll() {
@@ -65,21 +65,25 @@ export class Listener {
     if (rms > 0.0015 && rms > usual * 3) this.onsetAt = now;
     this.clicks.push(rms); if (this.clicks.length > HISTORY) this.clicks.shift();
 
-    const level = {};
+    const level = {}, pure = {};
     for (const n of NOTES) {
-      const mid = freq(n) / this.hz;
-      let m = -160;
-      for (let b = Math.floor(mid - 1); b <= Math.ceil(mid + 1); b++) m = Math.max(m, this.bins[b]);
-      level[n] = m;
+      const mid = freq(n) / this.hz, lo = Math.floor(mid), hi = Math.ceil(mid);
+      level[n] = Math.max(this.bins[lo], this.bins[hi]);
+      // A pan note is a clean spike. A voice glides, which smears its peaks.
+      // It also carries energy an octave below, where the pan has none (pads 4
+      // and 8 sit an octave above the ding and pad 1, so they skip that check).
+      const under = n === '4' || n === '8' ? -160 : this.bins[Math.round(mid / 2)];
+      pure[n] = under > level[n] - 12 ? 0 : level[n] - Math.min(this.bins[lo - 4], this.bins[hi + 4]);
     }
     if (this.past.length >= 3) {
-      const onset = now - this.onsetAt < 220;
+      const onset = now - this.onsetAt < 260;
       const heard = NOTES.filter((n, i) => {
-        const base = Math.min(...this.past.map(p => p[n]));
-        const rise = level[n] - base;
-        const neighbours = [NOTES[i - 1], NOTES[i + 1]].filter(Boolean).map(x => level[x]);
-        const clear = level[n] >= Math.max(...neighbours) - 3;
-        return clear && level[n] > -72 && (rise > 10 || (onset && rise > 2.5));
+        const rise = level[n] - Math.min(...this.past.map(p => p[n]));
+        const beside = [NOTES[i - 1], NOTES[i + 1]].filter(Boolean).map(x => level[x]);
+        const ok = level[n] > -72 && pure[n] > 16 && level[n] >= Math.max(...beside) - 3 && (rise > 10 || (onset && rise > 2.5));
+        // It must also hold steady, which speech and bumps do not
+        this.held[n] = ok ? (this.held[n] ?? 0) + 1 : 0;
+        return this.held[n] >= HOLD;
       });
       if (heard.length) this.onHeard(heard);
     }

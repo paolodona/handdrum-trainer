@@ -4,7 +4,8 @@
 // Notation: "R1" right hand on pad 1, "LD" left hand on the ding,
 // "R1+L4" both at once, ":2" = lasts two beats (default is one).
 //
-// Hands are written for the usual layout (odd pads right, even pads left).
+// Hands are written for a pan with 1 in front of you, 2 left, 3 right, and so on
+// up to 8 at the far side: odd pads right hand, even pads left hand.
 // The app swaps them automatically for a mirrored pan.
 
 export const NOTES = ['D', '1', '2', '3', '4', '5', '6', '7', '8'];
@@ -40,7 +41,7 @@ export const TUNES = [
   {
     id: 'staircase', group: 'First strokes', name: 'The staircase', bpm: 66,
     about: 'Climb all eight pads and come back. The pan takes turns for you.',
-    tip: 'It is a zigzag: right, left, right, left, all the way up.',
+    tip: 'A zigzag that climbs away from you: right, left, right, left.',
     phrases: ['R1 L2 R3 L4', 'R5 L6 R7 L8:2', 'L8 R7 L6 R5', 'L4 R3 L2 R1:2'],
   },
 

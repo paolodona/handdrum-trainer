@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soft Hands</title>
+<meta name="description" content="Learn the handpan slowly, both hands together.">
+<meta name="theme-color" content="#0a2a30">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Soft Hands">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main class="view home" id="home" hidden>
+  <div class="panbox" id="homepan"></div>
+  <div class="list">
+    <div class="bar1"><h1>Soft Hands</h1><button class="icon" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+    <div id="tunes"></div>
+  </div>
+</main>
+
+<main class="view practice" id="practice" hidden>
+  <div class="panbox" id="panbox"></div>
+  <div class="lane">
+    <div class="cue" id="cue"></div>
+    <div class="path"><div class="rows" id="rows"></div><div id="notebox"></div></div>
+  </div>
+  <div class="side">
+    <div class="top"><button class="icon" data-act="home" aria-label="Back to tunes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="tname"></strong><button class="icon" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
+    <div class="modes" id="modes" role="group" aria-label="How to practise"></div>
+    <div class="chips" id="chips" role="group" aria-label="Which piece"></div>
+    <div class="ctx" id="ctx"></div>
+    <button class="play" id="play" data-act="play"></button>
+  </div>
+</main>
+
+<main class="view setup" id="setup" hidden>
+  <div class="panbox" id="setuppan"></div>
+  <div class="ask" id="ask" aria-live="polite"></div>
+</main>
+
+<dialog id="settings" aria-labelledby="sh">
+  <div class="bar1"><h2 id="sh">Settings</h2><button class="quiet" data-act="close">Done</button></div>
+  <label class="opt"><b>Say it aloud</b><small>Hear “right”, “left” or “together” just before each stroke.</small><input type="checkbox" data-opt="voice"></label>
+  <label class="opt"><b>Play the notes</b><small>Turn off to hear only your own pan in the slow loop.</small><input type="checkbox" data-opt="notes"></label>
+  <label class="opt"><b>Soft beat</b><small>A quiet tick on every beat of the slow loop.</small><input type="checkbox" data-opt="pulse"></label>
+  <label class="opt"><b>Speed up gently</b><small>The loop gets a little faster every second time round.</small><input type="checkbox" data-opt="ramp"></label>
+  <div class="acts"><button class="quiet" data-act="setup">Check my pan again</button><button class="quiet" id="install" data-act="install" hidden>Install on this phone</button></div>
+  <p id="ios" hidden>To install: open this page in Safari, tap Share, then Add to Home Screen.</p>
+</dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
