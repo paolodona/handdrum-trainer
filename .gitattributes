@@ -1,0 +1,6 @@
+# Read on the Linux server or copied into the image: keep LF.
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+docker-compose.deploy.yml text eol=lf
+nginx.conf text eol=lf
+*.sh text eol=lf

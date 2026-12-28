@@ -6,17 +6,8 @@ Progress is saved on the phone. Microphone audio never leaves it.
 
 ## Deploy to handpan.paolodona.com
 
-It must be served over **HTTPS**, or the phone will block the microphone and offline use.
-
-1. DNS: add an `A` record for `handpan` pointing at the VPS (and `AAAA` if it has IPv6).
-2. On the VPS, once: `sudo mkdir -p /var/www/handpan && sudo chown $USER /var/www/handpan`
-3. From this folder: `deploy/push.sh user@your-vps`
-4. Web server, one of:
-   - **Caddy**: add `deploy/Caddyfile` to `/etc/caddy/Caddyfile`, then `sudo systemctl reload caddy`. HTTPS is automatic.
-   - **nginx**: install `deploy/nginx-site.conf` as a site, reload, then `sudo certbot --nginx -d handpan.paolodona.com`.
-   - **Docker**, behind a proxy you already run: `docker compose up -d --build` and point the proxy at `127.0.0.1:8085`. Skip steps 2 and 3.
-
-To update, repeat step 3. Phones pick up the change next time the app opens online.
+Commit, push `main`, then run `scripts/deploy-production.ps1`. Setup and details: [docs/deploy.md](docs/deploy.md).
+Phones pick up the change next time the app opens online.
 
 ## Install on the phone
 

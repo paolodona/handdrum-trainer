@@ -1,0 +1,22 @@
+# Production stack on the shared Hetzner VPS (docs/deploy.md). Nginx Proxy Manager reaches the
+# app over the external `proxy` network as handpan-prod-handpan-1:80; no ports are published.
+# No secrets and no state: progress is saved on the phone, so there is no .env and no volume.
+name: handpan-prod
+services:
+  handpan:  # unique on the shared proxy network: never "web" or "api"
+    build:
+      context: .
+      args:
+        GIT_REF: ${GIT_REF:-unknown}
+    restart: unless-stopped
+    networks:
+      - proxy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy:
+    external: true
