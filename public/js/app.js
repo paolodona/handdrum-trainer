@@ -118,7 +118,16 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
 $('ios').hidden = standalone || !/iPhone|iPad/.test(navigator.userAgent);
 
+// Browsers without the Fullscreen API (iPhone) and the installed app get no button.
+$('full').hidden = !document.fullscreenEnabled || matchMedia('(display-mode: fullscreen)').matches;
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement;
+  $('full').classList.toggle('on', on);
+  $('full').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+});
+
 const ACTS = {
+  full: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}),
   home, play: () => trainer.toggle(), mic: () => trainer.listen(!trainer.listener.active),
   next: () => { trainer.follow(store.plan[trainer.tune.id]); if (trainer.timed) trainer.start(); },
   nexttune: () => open(TUNES[TUNES.indexOf(trainer.tune) + 1].id),
