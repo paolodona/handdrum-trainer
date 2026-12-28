@@ -7,19 +7,16 @@ import { Rail } from './rail.js';
 import { store, save } from './store.js';
 
 const $ = id => document.getElementById(id);
-const MODES = { loop: 'Play', memory: 'From memory' };
-const HINT_AFTER = 4000;
 // Seconds: how far off the beat still counts, and how long the microphone takes to report
 const WINDOW = 0.35, LAG = 0.45;
 const word = e => e.L && e.R ? 'Together' : e.L ? 'Left' : 'Right';
 const stroke = n => `${thumb(n) ? 'thumb' : 'finger'} on ${n === 'D' ? 'ding' : n}`;
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 export class Trainer {
   constructor() {
     this.listener = new Listener((notes, at) => this.heard(notes, at));
     this.rail = new Rail($('path'), $('rows'));
-    this.run = 0; this.hits = {};
+    this.run = 0;
   }
 
   open(tune) {
@@ -34,7 +31,7 @@ export class Trainer {
     this.keepAwake();
   }
 
-  close() { this.stop(); clearTimeout(this.hint); clearTimeout(this.pending); this.listener.stop(); hush(); this.lock?.release?.().catch(() => {}); this.lock = null; this.tune = null; }
+  close() { this.stop(); this.listener.stop(); hush(); this.lock?.release?.().catch(() => {}); this.lock = null; this.tune = null; }
 
   async keepAwake() {
     try { this.lock = await navigator.wakeLock?.request('screen'); } catch { /* not allowed right now */ }
@@ -43,48 +40,41 @@ export class Trainer {
   /** Go to a step of the guided route. */
   follow(i) {
     const p = this.plan[i];
-    this.speed = p.speed ?? 60;
-    this.set(p.mode, p.sel);
+    this.speed = p.speed;
+    this.set(p.sel);
   }
 
-  get timed() { return this.mode === 'loop'; }
-
-  set(mode, sel) {
+  set(sel) {
     this.stop(); hush();
-    clearTimeout(this.pending); this.pending = 0; clearTimeout(this.hint);
-    this.mode = mode; this.sel = sel; this.passes = 0; this.offer = null; this.peek = false; this.hits = {};
+    this.sel = sel; this.passes = 0; this.offer = null;
     this.seq = buildSequence(this.tune, sel, store.mirror);
     if (store.listen && !this.listener.active) this.listen(true);
-    this.rail.load(this.seq); this.lap = 0; this.clearScore(); this.controls(); this.show(0);
+    this.rail.load(this.seq); this.clearScore(); this.controls(); this.show(0);
     this.tip(this.tune.tip);
   }
 
   controls() {
-    $('modes').innerHTML = Object.entries(MODES).map(([k, v]) => `<button data-mode="${k}" aria-pressed="${k === this.mode}">${v}</button>`).join('');
     const n = this.tune.phrases.length, s = this.sel;
     $('chips').innerHTML = (n > 1 ? this.tune.phrases.map((_, i) => `<button data-sel="${i}" aria-label="Piece ${i + 1}" aria-pressed="${s !== 'all' && i >= s[0] && i <= s[1]}">${i + 1}</button>`).join('') : '')
       + `<button data-sel="all" aria-pressed="${s === 'all'}">All</button>`;
-    if (this.timed) {
-      $('ctx').innerHTML = `<button class="step" data-speed="-5" aria-label="Slower">−</button><span>${this.speed}% speed</span><button class="step" data-speed="5" aria-label="Faster">+</button>`
-        + (this.mode === 'loop' ? `<button class="step ear" data-act="mic" aria-pressed="${this.listener.active}" aria-label="Listen to my pan"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>` : '');
-    } else {
-      const on = this.listener.active;
-      $('ctx').innerHTML = `<button class="mic" data-act="mic" aria-pressed="${on}">${on ? 'Listening to your pan' : 'Listen to my pan'}</button>`;
-    }
-    $('play').textContent = this.timed ? (this.run ? 'Stop' : 'Play') : 'Next stroke';
+    $('ctx').innerHTML = `<button class="step" data-speed="-5" aria-label="Slower">−</button><span>${this.speed}% speed</span><button class="step" data-speed="5" aria-label="Faster">+</button>`
+      + `<button class="step ear" data-act="mic" aria-pressed="${this.listener.active}" aria-label="Listen to my pan"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>`;
+    $('play').textContent = this.run ? 'Stop' : 'Play';
   }
 
   tip(text) { $('notebox').innerHTML = ''; if (text) { const d = document.createElement('div'); d.className = 'note'; d.textContent = text; $('notebox').append(d); setTimeout(() => d.remove(), 6000); } }
 
   suggest() {
-    const id = this.tune.id, at = store.route[id] ?? 0, p = this.plan[at];
-    if (!p || this.offer || p.mode !== this.mode || !same(p.sel, this.sel)) return;
+    const id = this.tune.id;
+    if (this.offer || this.sel !== 'all' || store.done[id]) return;
+    // Routes saved by older releases had an extra step, hence the clamp
+    const at = Math.min(store.route[id] ?? 0, this.plan.length - 1);
     save({ route: { ...store.route, [id]: at + 1 } });
     const next = this.plan[at + 1];
     const b = document.createElement('button');
     b.className = 'note';
     if (next) {
-      b.innerHTML = `<b>Lovely. Carry on</b>${next.mode === 'memory' ? 'from memory' : `loop at ${next.speed}%`}`;
+      b.innerHTML = `<b>Lovely. Carry on</b>loop at ${next.speed}%`;
       b.dataset.act = 'next';
     } else {
       save({ done: { ...store.done, [id]: true } });
@@ -102,27 +92,18 @@ export class Trainer {
     for (const h of ['L', 'R']) for (let k = 1; k <= ev.length; k++) {
       const x = ev[(i + k) % ev.length]; if (x[h]) { ahead[h] = x[h]; break; }
     }
-    const hidden = this.mode === 'memory' && !this.peek;
-    if (hidden) this.pan.rest(); else this.pan.focus(e, ahead);
-    this.cue(hidden ? 'Your turn' : word(e), hidden ? '' : [e.L, e.R].filter(Boolean).map(stroke).join(', '), hidden || (e.L && e.R) ? '' : e.L ? 'L' : 'R');
+    this.pan.focus(e, ahead);
+    this.cue(word(e), [e.L, e.R].filter(Boolean).map(stroke).join(', '), e.L && e.R ? '' : e.L ? 'L' : 'R');
     // While a loop plays the rail is moved every frame instead
-    if (!(this.timed && this.run)) {
-      const k = this.lap * ev.length + i;
-      this.drawRail(this.rail.time(k), k, !this.timed);
-    }
-    clearTimeout(this.hint);
-    if (hidden) this.hint = setTimeout(() => { this.peek = true; this.show(this.at); }, HINT_AFTER);
+    if (!this.run) this.drawRail(this.rail.time(i), i);
   }
 
-  drawRail(pos, now, smooth = false) {
-    this.rail.draw(pos, k => {
-      const hidden = this.mode === 'memory' && (k > now || (k === now && !this.peek));
-      return [k === now ? 'now' : k < now ? 'past' : '', hidden ? 'hide' : '', this.marks.get(k) ?? ''].join(' ');
-    }, smooth);
+  drawRail(pos, now) {
+    this.rail.draw(pos, k => `${k === now ? 'now' : k < now ? 'past' : ''} ${this.marks.get(k) ?? ''}`);
   }
 
   // ---- The game: only when the microphone is on while playing -----------
-  get scoring() { return this.mode === 'loop' && !!this.run && this.listener.active; }
+  get scoring() { return !!this.run && this.listener.active; }
 
   clearScore() {
     this.marks = new Map(); this.got = new Map(); this.due = 0;
@@ -182,9 +163,8 @@ export class Trainer {
     if (this.listener.active) this.listener.reset(900);
   }
 
-  // ---- Timed modes ---------------------------------------------------------
+  // ---- Playing --------------------------------------------------------------
   toggle() {
-    if (!this.timed) return this.manualNext();
     if (this.run) { this.stop(); hush(); this.show(0); this.controls(); } else this.start();
   }
 
@@ -197,7 +177,7 @@ export class Trainer {
     if (!this.offer) this.tip('');
     if (!this.lock || this.lock.released) this.keepAwake();
     this.clearScore(); this.show(0); this.controls();
-    if (this.mode === 'loop' && store.listen && !this.listener.active) this.listen(true);
+    if (store.listen && !this.listener.active) this.listen(true);
     this.done = -1; this.queued = -1; this.beat = 0; this.passes = 0;
     // Count-in: three ticks, never more than a second apart
     const gap = Math.min(1, 1 / this.bps);
@@ -263,58 +243,20 @@ export class Trainer {
   pass() {
     this.passes++;
     const whole = this.sel === 'all' && this.tune.phrases.length > 1;
-    const need = { loop: whole ? 2 : 3, memory: 1 }[this.mode];
-    if (this.passes >= need) this.suggest();
-    if (this.mode === 'loop' && store.ramp && this.passes % 2 === 0 && this.speed < 100) this.setSpeed(5);
+    if (this.passes >= (whole ? 2 : 3)) this.suggest();
+    if (store.ramp && this.passes % 2 === 0 && this.speed < 100) this.setSpeed(5);
   }
 
   setSpeed(d) { this.speed = Math.max(20, Math.min(100, this.speed + d)); this.controls(); }
 
-  // ---- Untimed modes: the app waits for her --------------------------------
-  manualNext() {
-    if (this.pending) return;
-    const e = this.seq.events[this.at];
-    if (!this.listener.active) for (const h of ['L', 'R']) if (e[h]) playNote(e[h], 0, .8);
-    if (this.mode === 'memory' && !this.peek) { this.peek = true; this.show(this.at); }
-    this.pan.strike(e); this.advance(220);
-  }
-
-  advance(wait) {
-    clearTimeout(this.hint);
-    this.listener.active && this.listener.reset(wait + 220);
-    this.pending = setTimeout(() => {
-      this.pending = 0; this.hits = {}; this.peek = false;
-      const end = this.at === this.seq.events.length - 1;
-      if (!this.offer) this.tip('');
-      if (!end) this.show(this.at + 1);
-      if (end) this.pass();
-      if (end) { this.lap++; this.show(0); }
-      this.sayCue(this.seq.events[this.at]);
-    }, wait);
-  }
-
-  /** Returns true when the note belongs to the current moment. */
-  hit(note, showIt) {
-    const e = this.seq.events[this.at], now = performance.now();
-    const hand = e.L === note ? 'L' : e.R === note ? 'R' : null;
-    if (!hand || this.pending) return false;
-    const fresh = !(now - this.hits[hand] < 300);
-    this.hits[hand] = now;
-    if (showIt || fresh) { this.pan.ripple(note, hand); if (this.peek) this.pan.tapHand(hand); }
-    if (['L', 'R'].every(h => !e[h] || now - this.hits[h] < 1300)) this.advance(180);
-    return true;
-  }
-
   tapPad(note) {
     unlock().then(() => playNote(note));
     this.listener.active && this.listener.reset(500);
-    if (this.timed) return this.pan.ripple(note);
-
-    if (!this.hit(note, true)) this.pan.ripple(note);
+    this.pan.ripple(note);
   }
 
   heard(notes, at) {
-    if (this.tune) for (const n of notes) if (this.timed) this.strike(n, at); else this.hit(n, false);
+    if (this.tune) for (const n of notes) this.strike(n, at);
   }
 
   async listen(on) {
@@ -323,17 +265,12 @@ export class Trainer {
       await unlock(); await this.listener.start();
       save({ listen: true });
       if (!this.tune) this.listener.stop();
-      else this.tip(this.mode === 'loop' ? 'The app stays quiet now. Hit each note as it reaches your hands.' : 'Play the pads that light up. I will wait for each one.');
+      else this.tip('The app stays quiet now. Hit each note as it reaches your hands.');
     } catch (e) {
       save({ listen: false });
-      this.tip(e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in your phone settings.' : 'The microphone is not available here. Tap the pads or Next stroke instead.');
+      this.tip(e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in your phone settings.' : 'The microphone is not available here. You can still play along without it.');
     }
     if (this.tune) this.controls();
   }
 
-  jump(k) {
-    if (this.timed || this.pending) return;
-    const n = this.seq.events.length;
-    this.hits = {}; this.lap = Math.floor(k / n); this.show(k % n);
-  }
 }

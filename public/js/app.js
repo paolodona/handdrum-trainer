@@ -149,7 +149,7 @@ document.addEventListener('fullscreenchange', () => {
 const ACTS = {
   full: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}),
   home, play: () => trainer.toggle(), mic: () => trainer.listen(!trainer.listener.active),
-  next: () => { trainer.follow(store.route[trainer.tune.id]); if (trainer.timed) trainer.start(); },
+  next: () => { trainer.follow(store.route[trainer.tune.id]); trainer.start(); },
   nexttune: () => open(TUNES[TUNES.indexOf(trainer.tune) + 1].id),
   settings: () => { trainer.tune && trainer.run && trainer.toggle(); document.querySelectorAll('[data-opt]').forEach(i => { i.checked = store[i.dataset.opt]; }); $('settings').showModal(); },
   close: () => $('settings').close(),
@@ -158,16 +158,14 @@ const ACTS = {
   install: async () => { installer?.prompt(); $('install').hidden = true; },
 };
 document.addEventListener('click', ev => {
-  const b = ev.target.closest('[data-act],[data-tune],[data-mode],[data-sel],[data-speed],[data-row]');
+  const b = ev.target.closest('[data-act],[data-tune],[data-sel],[data-speed]');
   if (!b) return;
   unlock();
   const d = b.dataset;
   if (d.act) ACTS[d.act]();
   if (d.tune) open(d.tune);
-  if (d.mode) { trainer.set(d.mode, trainer.sel); }
-  if (d.sel) { const was = trainer.run; trainer.set(trainer.mode, d.sel === 'all' ? 'all' : [+d.sel, +d.sel]); if (was) trainer.start(); }
+  if (d.sel) { const was = trainer.run; trainer.set(d.sel === 'all' ? 'all' : [+d.sel, +d.sel]); if (was) trainer.start(); }
   if (d.speed) trainer.setSpeed(+d.speed);
-  if (d.row) trainer.jump(+d.row);
 });
 document.addEventListener('change', e => { if (e.target.dataset.opt) save({ [e.target.dataset.opt]: e.target.checked }); });
 document.addEventListener('visibilitychange', () => {

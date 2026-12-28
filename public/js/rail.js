@@ -15,7 +15,7 @@ export class Rail {
   time(k) { const n = this.seq.events.length; return Math.floor(k / n) * this.seq.total + this.seq.events[k % n].t; }
 
   /** pos is the beat that sits on the hit line. state(k) gives the classes for moment k. */
-  draw(pos, state, smooth = false) {
+  draw(pos, state) {
     const hit = this.path.clientHeight - parseFloat(getComputedStyle(this.path).getPropertyValue('--hit'));
     const ppb = Math.max(46, Math.min(80, hit / 3));
     const n = this.seq.events.length, lo = pos - 2.5, hi = pos + hit / ppb + .5;
@@ -24,10 +24,8 @@ export class Rail {
       if (this.time(k) < lo) continue;
       seen.add(k);
       let el = this.els.get(k);
-      const fresh = !el;
-      if (fresh) this.els.set(k, el = this.make(k, ppb));
+      if (!el) this.els.set(k, el = this.make(k, ppb));
       el.className = 'row ' + el.dataset.base + ' ' + state(k);
-      el.style.transition = smooth && !fresh ? '' : 'none';
       el.style.transform = `translateY(${hit - (this.time(k) - pos) * ppb}px)`;
     }
     for (const [k, el] of this.els) if (!seen.has(k)) { el.remove(); this.els.delete(k); }
@@ -35,8 +33,8 @@ export class Rail {
 
   make(k, ppb) {
     const n = this.seq.events.length, e = this.seq.events[k % n];
-    const el = document.createElement('button');
-    el.dataset.row = k; el.dataset.base = e.first && k ? 'cut' : '';
+    const el = document.createElement('div');
+    el.dataset.base = e.first && k ? 'cut' : '';
     const tail = e.dur > 1 ? (e.dur - 1) * ppb : 0;
     el.innerHTML = (e.L && e.R ? '<b class="bar"></b>' : '')
       + ['L', 'R'].filter(h => e[h]).map(h => (tail ? `<u class="${h.toLowerCase()}" style="height:${tail}px"></u>` : '') + `<i class="${h.toLowerCase()}">${e[h]}</i>`).join('');

@@ -256,5 +256,5 @@ export function buildSequence(tune, sel, mirror = false) {
 
 /** Guided route, always over the whole tune. Single pieces are there to pick by hand. */
 export function buildPlan() {
-  return [{ mode: 'loop', sel: 'all', speed: 60 }, { mode: 'memory', sel: 'all' }, { mode: 'loop', sel: 'all', speed: 80 }];
+  return [{ sel: 'all', speed: 60 }, { sel: 'all', speed: 80 }];
 }
