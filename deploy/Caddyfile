@@ -1,0 +1,8 @@
+handpan.paolodona.com {
+	root * /var/www/handpan
+	encode gzip
+	header Cache-Control no-cache
+	header X-Content-Type-Options nosniff
+	header Permissions-Policy microphone=(self)
+	file_server
+}

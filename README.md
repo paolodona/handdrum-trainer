@@ -4,29 +4,23 @@ A phone app for learning the handpan (D Kurd 9) from zero, both hands together.
 Plain static files in `public/`: no build step, no server code, no accounts.
 Progress is saved on the phone. Microphone audio never leaves it.
 
-## Put it on a VPS
+## Deploy to handpan.paolodona.com
 
-It must be served over **HTTPS**, or the phone will refuse to install it and block the microphone.
+It must be served over **HTTPS**, or the phone will block the microphone and offline use.
 
-**With Caddy** (gets the certificate by itself). Copy `public/` to `/var/www/soft-hands` and add:
+1. DNS: add an `A` record for `handpan` pointing at the VPS (and `AAAA` if it has IPv6).
+2. On the VPS, once: `sudo mkdir -p /var/www/handpan && sudo chown $USER /var/www/handpan`
+3. From this folder: `deploy/push.sh user@your-vps`
+4. Web server, one of:
+   - **Caddy**: add `deploy/Caddyfile` to `/etc/caddy/Caddyfile`, then `sudo systemctl reload caddy`. HTTPS is automatic.
+   - **nginx**: install `deploy/nginx-site.conf` as a site, reload, then `sudo certbot --nginx -d handpan.paolodona.com`.
+   - **Docker**, behind a proxy you already run: `docker compose up -d --build` and point the proxy at `127.0.0.1:8085`. Skip steps 2 and 3.
 
-```
-handpan.example.com {
-    root * /var/www/soft-hands
-    header Cache-Control no-cache
-    header Permissions-Policy microphone=(self)
-    file_server
-}
-```
-
-**With Docker**, behind a proxy you already run: `docker compose up -d --build`, then point the
-proxy at `127.0.0.1:8085`.
-
-To update, replace the files. Phones pick up the change next time the app opens online.
+To update, repeat step 3. Phones pick up the change next time the app opens online.
 
 ## Install on the phone
 
-- iPhone: open the address in Safari, Share, Add to Home Screen. Rotation lock must be off for landscape.
+- iPhone: open https://handpan.paolodona.com in Safari, Share, Add to Home Screen. Rotation lock must be off for landscape.
 - Android: open in Chrome, then Install app (also in the app's Settings).
 
 ## Add a tune
