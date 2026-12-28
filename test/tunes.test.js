@@ -41,6 +41,13 @@ test('songs carry the right melody', () => {
   // Holst's "Cranham", moved from F to C so that it fits the pan
   const open = 'E1.5 F0.5 G E D2 C2', close = 'D E D1.5 C0.5 C4';
   assert.equal(melody('midwinter'), `${open} D1.5 E0.5 D A, D4 ${open} ${close} F1.5 E0.5 F G A2 E2 G E D C D4 ${open} ${close}`);
+  const bridge = 'G1.5 A0.5 G F E F G2';
+  assert.equal(melody('london'), `${bridge} D E F2 E F G2 ${bridge} D2 G2 E C3`);
+  const jingle = 'E E E2 E E E2 E G C1.5 D0.5 E4 F F F1.5 F0.5 F E E E0.5 E0.5';
+  assert.equal(melody('jingle'), `${jingle} E D D E D2 G2 ${jingle} G G F D C4`);
+  assert.equal(melody('saints'), 'C E F G5 C E F G5 C E F G2 E2 C2 E2 D5 E E D C3 C E2 G2 G G F4 E F G2 E2 C2 D2 C4');
+  const mood = 'G E D C D E G E D C D0.5 E0.5 D0.5 E0.5 G E G A E A G E D C3';
+  assert.equal(melody('morning-mood'), `${mood} ${mood}`);
 });
 
 test('a mirrored pan swaps the hands and nothing else', () => {

@@ -124,7 +124,7 @@ export const TUNES = [
   },
   {
     id: 'midwinter', group: 'Songs you know', name: 'In the Bleak Midwinter', by: 'Holst', bpm: 66,
-    about: 'A hushed winter carol, and the longest tune here.',
+    about: 'A hushed winter carol, long and unhurried.',
     tip: 'The opening piece comes round three times.',
     phrases: [
       'R5:1.5 L6:.5 R7 R5 RD+L4:2 R3:2',
@@ -134,6 +134,95 @@ export const TUNES = [
       'R7 R5 L4 R3 RD+L4:4',
     ],
     order: [0, 1, 0, 2, 3, 4, 0, 2],
+  },
+
+  // ---- Quicker hands: half beats, repeated strikes, faster songs -----------
+  {
+    id: 'london', group: 'Quicker hands', name: 'London Bridge', by: 'Traditional', bpm: 92,
+    about: 'A skipping tune, with a quick note right at the start.',
+    tip: 'Long, short: let the second note tumble into the third.',
+    phrases: [
+      'R3+L7:1.5 L8:.5 R7 L6 R5 L6 R3+L7:2',
+      'L4 R5 L6:2 R5 L6 R3+L7:2',
+      'L4:2 R7:2 R5 R3:3',
+    ],
+    order: [0, 1, 0, 2],
+  },
+  {
+    id: 'jingle', group: 'Quicker hands', name: 'Jingle Bells', by: 'Pierpont', bpm: 100,
+    about: 'One hand often strikes the same pad several times in a row.',
+    tip: 'Stay loose. A bounce from the wrist, not a push from the arm.',
+    phrases: [
+      'R5 R5 R5:2 R5 R5 R5:2',
+      'R5 R7 R3:1.5 L4:.5 R5:4',
+      'L6 L6 L6:1.5 L6:.5 L6 R5 R5 R5:.5 R5:.5',
+      'R5 L4 L4 R5 L4:2 R7:2',
+      'R7 R7 L6 L4 R3:4',
+    ],
+    order: [0, 1, 2, 3, 0, 1, 2, 4],
+  },
+  {
+    id: 'saints', group: 'Quicker hands', name: 'When the Saints', by: 'Traditional', bpm: 108,
+    about: 'A marching tune. Count through the long notes, then jump back in.',
+    tip: 'Each opening is three quick steps and a landing.',
+    phrases: [
+      'R3 R5 L6 R3+L7:5',
+      'R3 R5 L6 R3+L7:2 R5:2 R3:2 R5:2 RD+L4:5',
+      'R5 R5 L4 R3:3 R3 R5:2 R7:2 R7 R7 R1+L6:4',
+      'R5 L6 R3+L7:2 R5:2 R3:2 L4:2 R3:4',
+    ],
+    order: [0, 0, 1, 2, 3],
+  },
+  {
+    id: 'morning-mood', group: 'Quicker hands', name: 'Morning Mood', by: 'Grieg', bpm: 116,
+    about: 'A flowing sunrise melody with one fluttering turn.',
+    tip: 'Practise the second piece on its own until the flutter feels easy.',
+    phrases: [
+      'R3+L7 R5 L4 R3 L4 R5',
+      'R3+L7 R5 L4 R3 L4:.5 R5:.5 L4:.5 R5:.5',
+      'R3+L7 R5 R7 L8 R5 L8',
+      'R7 R5 L4 R3:3',
+    ],
+    order: [0, 1, 2, 3, 0, 1, 2, 3],
+  },
+
+  // ---- Challenges ----------------------------------------------------------
+  {
+    id: 'rolling-stream', group: 'Challenges', name: 'Rolling Stream', bpm: 72,
+    about: 'An unbroken stream of half beats. Right and left never stop.',
+    tip: 'Slow and even first. Speed comes by itself.',
+    phrases: [
+      'RD+L4:.5 R1:.5 L4:.5 R3:.5 L6:.5 R3:.5 L4:.5 R1:.5',
+      'RD+L2:.5 R1:.5 L2:.5 R3:.5 L6:.5 R3:.5 L2:.5 R1:.5',
+      'R3+L6:.5 R5:.5 L6:.5 R7:.5 L8:.5 R7:.5 L6:.5 R5:.5',
+      'R1+L4:.5 R3:.5 L4:.5 R5:.5 L4:.5 R3:.5 RD+L4',
+    ],
+    order: [0, 0, 1, 1, 2, 2, 0, 3],
+  },
+  {
+    id: 'bells', group: 'Challenges', name: 'Carol of the Bells', by: 'Leontovych', bpm: 116,
+    about: 'Four notes round and round, fast, while the low notes change beneath.',
+    tip: 'Learn the four-note bell until you no longer think about it.',
+    phrases: [
+      'L6 R5:.5 L6:.5 L4 L6 R5:.5 L6:.5 L4',
+      'RD+L6 R5:.5 L6:.5 L4 RD+L6 R5:.5 L6:.5 L4',
+      'R3+L6 R5:.5 L6:.5 L4 R1+L6 R5:.5 L6:.5 L4',
+      'R1+L8 R7:.5 L8:.5 L6 R3+L8 R7:.5 L8:.5 L6',
+      'L6 R5:.5 L6:.5 L4 RD+L4:3',
+    ],
+    order: [0, 1, 2, 3, 3, 2, 1, 4],
+  },
+  {
+    id: 'firefly', group: 'Challenges', name: 'Firefly Dance', bpm: 92,
+    about: 'Off-beat landings with both hands, then quick runs. The hardest one here.',
+    tip: 'Count the landings one-two-three, one-two-three, one-two.',
+    phrases: [
+      'R1+L4:1.5 R3+L6:1.5 R5+L8 R5:.5 L6:.5 R5:.5 L4:.5 R3:.5 L4:.5 R1:.5 L2:.5',
+      'RD+L2:1.5 R3+L6:1.5 R5+L8 R7:.5 L8:.5 R7:.5 L6:.5 R5:.5 L6:.5 R3:.5 L4:.5',
+      'R3+L7:1.5 R5+L7:1.5 R3+L8 L8:.5 R7:.5 L6:.5 R5:.5 L4 R5:.5 L6:.5',
+      'R1+L6:1.5 R1+L4:1.5 RD+L4 R1:.5 L2:.5 R3:.5 L4:.5 RD+L4:2',
+    ],
+    order: [0, 1, 0, 1, 2, 2, 0, 3],
   },
 ];
 
