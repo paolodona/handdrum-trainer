@@ -1,9 +1,34 @@
-// Handpan voice, synthesised so the app needs no downloads and works offline.
-// A real tone field rings at its fundamental, octave and twelfth.
+// Handpan voice: recordings of real pans (see samples/CREDITS.md). If one ever
+// fails to load, a synthesised note stands in so the app is never silent.
 import { NOTES, freq } from './tunes.js';
 
 let ctx, master, wet;
 const buffers = {};
+
+// Decoded straight away, before the first tap, so the first note is the real one.
+export const samplesReady = Promise.all(NOTES.map(async n => {
+  try {
+    const data = await (await fetch(`samples/${n}.mp3`)).arrayBuffer();
+    const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const b = await new Promise((ok, no) => new Offline(1, 1, 44100).decodeAudioData(data, ok, no));
+    // MP3 decoders add a little silence in front, which would make strokes late
+    const d = b.getChannelData(0);
+    let i = 0;
+    while (i < d.length && Math.abs(d[i]) < 0.015) i++;
+    if (i === d.length) return;
+    buffers[n] = { buffer: b, start: Math.max(0, i - 40) / b.sampleRate, real: true };
+  } catch { /* the stand-in is used */ }
+}));
+
+function voice(n) {
+  if (!buffers[n]) {
+    const data = renderNote(n, ctx.sampleRate);
+    const buffer = ctx.createBuffer(1, data.length, ctx.sampleRate);
+    buffer.copyToChannel(data, 0);
+    buffers[n] = { buffer, start: 0 };
+  }
+  return buffers[n];
+}
 
 function renderNote(note, rate) {
   const f = freq(note);
@@ -56,15 +81,9 @@ export function audioContext() {
     }
   }
   const conv = ctx.createConvolver(); conv.buffer = ir;
-  wet = ctx.createGain(); wet.gain.value = 0.35;
+  wet = ctx.createGain(); wet.gain.value = 0.2;
   wet.connect(conv); conv.connect(comp);
 
-  for (const n of NOTES) {
-    const data = renderNote(n, ctx.sampleRate);
-    const b = ctx.createBuffer(1, data.length, ctx.sampleRate);
-    b.copyToChannel(data, 0);
-    buffers[n] = b;
-  }
   return ctx;
 }
 
@@ -80,15 +99,16 @@ export async function unlock() {
     // resume() can stay pending on some phones, so never wait on it forever.
     await Promise.race([c.resume().catch(() => {}), new Promise(r => setTimeout(r, 800))]);
   }
+  await Promise.race([samplesReady, new Promise(r => setTimeout(r, 1500))]);
   return c;
 }
 
 export function playNote(note, when = 0, level = 1) {
   const c = audioContext();
-  const src = c.createBufferSource(); src.buffer = buffers[note];
+  const src = c.createBufferSource(); const v = voice(note); src.buffer = v.buffer;
   const g = c.createGain(); g.gain.value = level;
   src.connect(g); g.connect(master); g.connect(wet);
-  src.start(Math.max(when, c.currentTime));
+  src.start(Math.max(when, c.currentTime), v.start);
   return () => {
     g.gain.cancelScheduledValues(c.currentTime);
     g.gain.setTargetAtTime(0, c.currentTime, 0.08);

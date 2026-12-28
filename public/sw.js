@@ -1,7 +1,7 @@
 // Fresh copy when online, saved copy when offline or slow.
 const CACHE = 'soft-hands';
 const FILES = ['./', 'app.css', 'manifest.webmanifest', 'js/app.js', 'js/trainer.js', 'js/tunes.js', 'js/pan.js', 'js/audio.js', 'js/listen.js', 'js/store.js',
-  'fonts/figtree-latin-wght-normal.woff2', 'fonts/gabarito-latin-wght-normal.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
+  'fonts/figtree-latin-wght-normal.woff2', 'fonts/gabarito-latin-wght-normal.woff2', ...'D12345678'.split('').map(n => `samples/${n}.mp3`), 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

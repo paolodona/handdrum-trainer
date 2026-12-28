@@ -76,11 +76,13 @@ export class Listener {
       pure[n] = under > level[n] - 12 ? 0 : level[n] - Math.min(this.bins[lo - 4], this.bins[hi + 4]);
     }
     if (this.past.length >= 3) {
+      const loudest = Math.max(...Object.values(level));
       const onset = now - this.onsetAt < 260;
       const heard = NOTES.filter((n, i) => {
         const rise = level[n] - Math.min(...this.past.map(p => p[n]));
         const beside = [NOTES[i - 1], NOTES[i + 1]].filter(Boolean).map(x => level[x]);
-        const ok = level[n] > -72 && pure[n] > 16 && level[n] >= Math.max(...beside) - 3 && (rise > 10 || (onset && rise > 2.5));
+        // Other pads hum in sympathy, well below the one that was struck
+        const ok = level[n] > -72 && level[n] > loudest - 13 && pure[n] > 16 && level[n] >= Math.max(...beside) - 3 && (rise > 10 || (onset && rise > 2.5));
         // It must also hold steady, which speech and bumps do not
         this.held[n] = ok ? (this.held[n] ?? 0) + 1 : 0;
         return this.held[n] >= HOLD;

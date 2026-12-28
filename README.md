@@ -42,4 +42,6 @@ for mirrored pans. Then run `npm test`, which catches harsh pairs and awkward re
 
 Run locally with `npm start`, then open http://localhost:8080.
 
+Sound: recordings of real pans, public domain (see `public/samples/CREDITS.md`).
+
 Fonts: Figtree and Gabarito (SIL Open Font License, in `public/fonts`).
