@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handpan app preview</title>
+<meta name="claude:search" content="Interactive preview of a phone app that teaches a beginner to play the handpan, shown on a landscape phone. Two drawn hands show where and when to strike, and a combined left and right path scrolls beside the pan. People can try the practice screen, the tune list and the first-run side check. A clickable app mock-up in deep teal, coral and pale blue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&family=Gabarito:wght@500..800&display=swap">
+<link rel="stylesheet" href="preview.css">
+</head>
+<body>
+<header>
+  <h1>Soft Hands, a first look</h1>
+  <p>This is a working mock-up. Press play, slow it down, or tap the pan. Turn your sound on.</p>
+</header>
+
+<nav aria-label="Screens">
+  <button data-go="practice">Practice</button>
+  <button data-go="home">Tune list</button>
+  <button data-go="check">First-time check</button>
+  <button id="full" class="ghost">Full screen</button>
+</nav>
+
+<section class="stage" id="stage" aria-label="Phone preview">
+  <div class="phone" id="phone"><div class="screen" id="screen">
+
+    <div class="view practice" id="practice">
+      <div class="panbox" id="panbox"></div>
+      <div class="lane">
+        <div class="cue" id="cue" aria-live="off"></div>
+        <div class="path" id="path"><div class="rows" id="rows"></div></div>
+      </div>
+      <div class="side">
+        <div class="top"><button class="back" data-go="home" aria-label="Back to tunes">‹</button><strong id="tname"></strong></div>
+        <div class="modes" id="modes" role="group" aria-label="How to practise"></div>
+        <div class="chips" id="chips" role="group" aria-label="Which piece"></div>
+        <div class="ctx" id="ctx"></div>
+        <button class="play" id="play"></button>
+      </div>
+    </div>
+
+    <div class="view home" id="home" hidden>
+      <div class="panbox" id="homepan"></div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="view check" id="check" hidden>
+      <div class="panbox" id="checkpan"></div>
+      <div class="ask">
+        <h2>Which one sounds lower?</h2>
+        <p>On your own pan, tap the two pads closest to you, one after the other.</p>
+        <div class="two"><button data-low="L">The left one</button><button data-low="R">The right one</button></div>
+        <p class="ans" id="ans">Some makers build the pan mirrored. This makes sure every hand in the app matches yours.</p>
+        <button class="play" data-go="practice" id="start" hidden>Start playing</button>
+      </div>
+    </div>
+
+  </div></div>
+  <button id="close" aria-label="Close full screen">Close</button>
+</section>
+
+<section class="notes">
+  <div><h2>One sequence, never two parts</h2><p>There is no right-hand pattern and left-hand pattern to join later. Each row on the path is one moment: <b class="r">right</b>, <b class="l">left</b>, or both joined by a bar.</p></div>
+  <div><h2>The other hand is always ready</h2><p>The bright hand plays now. The faint hand has already moved to its next pad, and the ring closes when it is time to strike.</p></div>
+  <div><h2>Four ways through each piece</h2><p>Watch it, play it step by step with no clock, loop it slowly, then try it from memory. Each piece is only a handful of strokes.</p></div>
+</section>
+
+<section class="notes later">
+  <div><h2>In the finished app, not in this preview</h2>
+  <p>It hears the real pan through the phone’s microphone and moves on when she plays the right note, so her hands never leave the instrument. It also remembers progress, suggests what to do next, can say “right, left, together” aloud, installs on the home screen and works offline.</p></div>
+</section>
+<script type="module" src="preview.js"></script>
+</body>
+</html>
