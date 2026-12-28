@@ -19,7 +19,7 @@ It must be served over HTTPS, or the phone blocks the microphone and offline use
 
 ## One-time setup
 
-1. `scripts/setup-server.ps1` clones the repo on the VPS.
+1. `scripts/setup-server.ps1`, in your own terminal (asks for the server sudo password), clones the repo on the VPS.
 2. `scripts/deploy-production.ps1` starts the container.
 3. Cloudflare, zone `paolodona.com`: record **A**, name `handpan`, the VPS IP, **DNS only** for now.
 4. NPM (port 81), add a Proxy Host:
