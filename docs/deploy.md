@@ -37,7 +37,8 @@ scripts/deploy-production.ps1              # tests, build and restart on the VPS
 scripts/deploy-production.ps1 -SkipTests
 ```
 
-Phones pick up the change next time the app opens online.
+Phones update on their own. The build stamps the commit into `sw.js`; an installed app notices,
+downloads the whole new release, and reloads once nothing is playing.
 
 ## Roll back
 

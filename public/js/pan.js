@@ -1,5 +1,5 @@
 // The pan, seen from the player's seat: near edge at the bottom.
-import { NOTES } from './tunes.js';
+import { NOTES, thumb } from './tunes.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (name, attrs = {}, parent) => {
@@ -28,7 +28,9 @@ export function place(note, mirror, turned) {
 }
 
 // Left hand from above, index fingertip at the origin, pointing up.
-const HAND = `
+// The thumb's tip, in the same coordinates:
+const THUMB_TIP = [21, 62];
+export const HAND = `
   <path d="M-17 78 L-15 150" stroke-width="35"/>
   <path d="M-34 66 Q-18 58 -2 64 L-4 92 Q-18 102 -30 92 Z" stroke-width="20"/>
   <path d="M0 7 L-1 60" stroke-width="14.5"/>
@@ -98,7 +100,7 @@ export class Pan {
   addHand(h) {
     const g = el('g', { class: 'hand ' + h }, this.handsG);
     g.innerHTML = `<g class="lift"><g transform="scale(${h === 'L' ? .92 : -.92} .92)"><g mask="url(#${this.id}mask)">
-      <g class="edge">${HAND.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+w + 5}"`)}</g><g class="skin">${HAND}</g><g class="nail">${NAILS}</g></g></g>
+      <g class="edge">${HAND.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+w + 5}"`)}</g><g class="skin">${HAND}</g><g class="nail">${NAILS}</g></g><circle class="tip" r="9"/></g>
       <text class="tag" x="${h === 'L' ? -14 : 14}" y="84">${h}</text></g>`;
     return g;
   }
@@ -110,7 +112,14 @@ export class Pan {
     const x = p.x, y = p.y + (note ? p.ry * .36 : 0);
     const ax = h === 'L' ? -105 : 105;
     const ang = Math.max(-38, Math.min(38, Math.atan2(x - ax, 270 - y) * 180 / Math.PI));
-    this.hands[h].style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg)`;
+    // Put the finger that does the work on the pad: thumb or index
+    const side = h === 'L' ? 1 : -1, byThumb = !!note && thumb(note);
+    const [fx, fy] = byThumb ? [side * THUMB_TIP[0] * .92, THUMB_TIP[1] * .92] : [0, 0];
+    const a = ang * Math.PI / 180;
+    const dx = 1.1 * (fx * Math.cos(a) - fy * Math.sin(a)), dy = 1.1 * (fx * Math.sin(a) + fy * Math.cos(a));
+    this.hands[h].style.transform = `translate(${x - dx}px, ${y - dy}px) rotate(${ang}deg)`;
+    const tip = this.hands[h].querySelector('.tip');
+    tip.setAttribute('cx', byThumb ? THUMB_TIP[0] : 0); tip.setAttribute('cy', byThumb ? THUMB_TIP[1] : 7);
   }
 
   /** Show what to do now (ev) and send each hand to where it is needed next. */
@@ -166,9 +175,6 @@ export class Pan {
       e.animate([{ transform: 'scale(.9)', opacity: .9 }, { transform: `scale(${k})`, opacity: 0 }],
         { duration: 950, delay, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' }).onfinish = () => w.remove();
     }
-  }
-  nudge(ev) {
-    for (const h of ['L', 'R']) if (ev[h]) this.pads[ev[h]].inner.animate([{ opacity: 1 }, { opacity: .35 }, { opacity: 1 }], 320);
   }
 
   rest() { this.focus(null); }

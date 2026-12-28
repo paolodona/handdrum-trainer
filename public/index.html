@@ -29,7 +29,7 @@
   <div class="panbox" id="panbox"></div>
   <div class="lane">
     <div class="cue" id="cue"></div>
-    <div class="path"><div class="rows" id="rows"></div><div id="notebox"></div></div>
+    <div class="path" id="path"><div class="hitline"></div><div class="hands2" aria-hidden="true"></div><div class="rows" id="rows"></div><div id="score"></div><div id="call" class="call" aria-live="polite"></div><div id="notebox"></div></div>
   </div>
   <div class="side">
     <div class="top"><button class="icon" data-act="home" aria-label="Back to tunes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><strong id="tname"></strong><button class="icon" data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div>
@@ -50,10 +50,10 @@
 <dialog id="settings" aria-labelledby="sh">
   <div class="bar1"><h2 id="sh">Settings</h2><button class="quiet" data-act="close">Done</button></div>
   <label class="opt"><b>Say it aloud</b><small>Hear “right”, “left” or “together” just before each stroke.</small><input type="checkbox" data-opt="voice"></label>
-  <label class="opt"><b>Play the notes</b><small>Turn off to hear only your own pan in the slow loop.</small><input type="checkbox" data-opt="notes"></label>
-  <label class="opt"><b>Soft beat</b><small>A quiet tick on every beat of the slow loop.</small><input type="checkbox" data-opt="pulse"></label>
+  <label class="opt"><b>Play the notes</b><small>Turn off to hear only your own pan.</small><input type="checkbox" data-opt="notes"></label>
+  <label class="opt"><b>Soft beat</b><small>A quiet tick on every beat while playing.</small><input type="checkbox" data-opt="pulse"></label>
   <label class="opt"><b>Speed up gently</b><small>The loop gets a little faster every second time round.</small><input type="checkbox" data-opt="ramp"></label>
-  <div class="acts"><button class="quiet" data-act="setup">Check my pan again</button><button class="quiet" id="install" data-act="install" hidden>Install on this phone</button></div>
+  <div class="acts"><button class="quiet" data-act="miccheck">Check the microphone</button><button class="quiet" data-act="setup">Check my pan again</button><button class="quiet" id="install" data-act="install" hidden>Install on this phone</button></div>
   <p id="ios" hidden>To install: open this page in Safari, tap Share, then Add to Home Screen.</p>
 </dialog>
 <script type="module" src="js/app.js"></script>

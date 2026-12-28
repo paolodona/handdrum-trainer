@@ -2,7 +2,7 @@
 // fails to load, a synthesised note stands in so the app is never silent.
 import { NOTES, freq } from './tunes.js';
 
-let ctx, master, wet;
+let ctx, master, wet, seen;
 const buffers = {};
 
 // Decoded straight away, before the first tap, so the first note is the real one.
@@ -92,12 +92,29 @@ export function setSession(type) {
   try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* unsupported */ }
 }
 
-/** Must be called from a tap: browsers keep audio locked until then. */
-export async function unlock() {
-  const c = audioContext();
+/** Resolves to true if the context is beyond saving. */
+async function wake(c) {
+  if (c.state === 'closed') return true;
   if (c.state !== 'running') {
     // resume() can stay pending on some phones, so never wait on it forever.
     await Promise.race([c.resume().catch(() => {}), new Promise(r => setTimeout(r, 800))]);
+    return c.state !== 'running';
+  }
+  // "running" with a clock that has not moved since the last tap is also dead.
+  const now = performance.now(), stuck = seen && now - seen.wall > 500 && c.currentTime === seen.time;
+  if (!seen || now - seen.wall > 500) seen = { wall: now, time: c.currentTime };
+  return !!stuck;
+}
+
+/** Must be called from a tap: browsers keep audio locked until then. */
+export async function unlock() {
+  let c = audioContext();
+  if (await wake(c)) {
+    // Some phones leave a context dead after an interruption. Start a new one.
+    c.close?.().catch(() => {});
+    ctx = seen = null;
+    c = audioContext();
+    await wake(c);
   }
   await Promise.race([samplesReady, new Promise(r => setTimeout(r, 1500))]);
   return c;
@@ -109,6 +126,7 @@ export function playNote(note, when = 0, level = 1) {
   const g = c.createGain(); g.gain.value = level;
   src.connect(g); g.connect(master); g.connect(wet);
   src.start(Math.max(when, c.currentTime), v.start);
+  src.onended = () => g.disconnect();
   return () => {
     g.gain.cancelScheduledValues(c.currentTime);
     g.gain.setTargetAtTime(0, c.currentTime, 0.08);

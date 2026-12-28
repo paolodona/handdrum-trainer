@@ -1,5 +1,5 @@
 const KEY = 'soft-hands-v1';
-const defaults = { ready: false, mirror: false, turned: true, listen: false, voice: false, notes: true, pulse: false, ramp: false, plan: {}, done: {}, last: null };
+const defaults = { ready: false, mirror: false, turned: true, listen: false, voice: false, notes: true, pulse: false, ramp: false, route: {}, done: {}, last: null, mic: null };
 let state = { ...defaults };
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { /* start fresh */ }
 export const store = state;

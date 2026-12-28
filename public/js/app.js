@@ -3,14 +3,16 @@ import { Pan } from './pan.js';
 import { Trainer } from './trainer.js';
 import { unlock, playNote } from './audio.js';
 import { store, save } from './store.js';
+import { micCheck } from './miccheck.js';
 
 const $ = id => document.getElementById(id);
 const trainer = new Trainer();
-let homePan, setupPan, demo;
+let homePan, setupPan, demo, stopCheck;
 
 function go(view) {
   if (view !== 'practice') trainer.close();
   clearInterval(demo);
+  stopCheck?.(); stopCheck = null;
   for (const v of ['home', 'practice', 'setup']) $(v).hidden = v !== view;
 }
 
@@ -24,7 +26,7 @@ function home() {
   let html = '', group = '';
   for (const t of TUNES) {
     if (t.group !== group) html += `<h2>${group = t.group}</h2>`;
-    const begun = store.plan[t.id] > 0;
+    const begun = store.route[t.id] > 0;
     const state = t === next ? (begun ? 'Carry on' : 'Start here') : store.done[t.id] ? 'Learned' : begun ? 'Started' : t.by ?? '';
     html += `<button class="tune ${t === next ? 'next' : ''}" data-tune="${t.id}"><b>${t.name}</b><small>${t.about}</small><em>${state}</em></button>`;
   }
@@ -61,7 +63,7 @@ const STEPS = {
   }),
   touch: () => ({
     title: 'Touch, do not press', demo: [{ R: '1' }, { L: '4' }],
-    body: 'Use the pad of your finger near the edge of the dimple. Bounce straight off, as if testing whether a kettle is warm. Soft is better than loud.',
+    body: 'Thumbs play the ding and pads 1 to 3, index fingers play 4 to 8. Use the soft pad near the edge of the dimple. Bounce straight off, as if testing whether a kettle is warm. Soft is better than loud.',
     next: 'moves',
   }),
   moves: () => ({
@@ -112,6 +114,24 @@ function setup(name) {
   }
 }
 
+// ---- Microphone check ----------------------------------------------------------
+function checkMic() {
+  go('setup');
+  setupPan?.destroy();
+  setupPan = new Pan($('setuppan'), { mirror: store.mirror, turned: store.turned, hands: false });
+  const ui = (title, body, buttons, level) => {
+    $('ask').innerHTML = `<h2>${title}</h2><p>${body}</p>${level === undefined ? '' : '<div class="meter"><i></i></div>'}<div class="acts"></div>`;
+    ui.meter(level ?? 0);
+    buttons.forEach(([label, fn], i) => {
+      const b = document.createElement('button');
+      b.className = i ? 'quiet' : 'play'; b.textContent = label; b.onclick = () => { unlock(); fn(); };
+      $('ask').querySelector('.acts').append(b);
+    });
+  };
+  ui.meter = v => { const bar = $('ask').querySelector('.meter i'); if (bar) bar.style.width = v * 100 + '%'; };
+  unlock().then(() => { stopCheck = micCheck(setupPan, ui, home); });
+}
+
 // ---- Wiring --------------------------------------------------------------------
 let installer;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
@@ -129,10 +149,11 @@ document.addEventListener('fullscreenchange', () => {
 const ACTS = {
   full: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}),
   home, play: () => trainer.toggle(), mic: () => trainer.listen(!trainer.listener.active),
-  next: () => { trainer.follow(store.plan[trainer.tune.id]); if (trainer.timed) trainer.start(); },
+  next: () => { trainer.follow(store.route[trainer.tune.id]); if (trainer.timed) trainer.start(); },
   nexttune: () => open(TUNES[TUNES.indexOf(trainer.tune) + 1].id),
   settings: () => { trainer.tune && trainer.run && trainer.toggle(); document.querySelectorAll('[data-opt]').forEach(i => { i.checked = store[i.dataset.opt]; }); $('settings').showModal(); },
   close: () => $('settings').close(),
+  miccheck: () => { $('settings').close(); checkMic(); },
   setup: () => { $('settings').close(); setup('climb'); },
   install: async () => { installer?.prompt(); $('install').hidden = true; },
 };
@@ -143,7 +164,7 @@ document.addEventListener('click', ev => {
   const d = b.dataset;
   if (d.act) ACTS[d.act]();
   if (d.tune) open(d.tune);
-  if (d.mode) { trainer.set(d.mode, trainer.sel); if (d.mode === 'watch') trainer.start(); }
+  if (d.mode) { trainer.set(d.mode, trainer.sel); }
   if (d.sel) { const was = trainer.run; trainer.set(trainer.mode, d.sel === 'all' ? 'all' : [+d.sel, +d.sel]); if (was) trainer.start(); }
   if (d.speed) trainer.setSpeed(+d.speed);
   if (d.row) trainer.jump(+d.row);
@@ -151,9 +172,24 @@ document.addEventListener('click', ev => {
 document.addEventListener('change', e => { if (e.target.dataset.opt) save({ [e.target.dataset.opt]: e.target.checked }); });
 document.addEventListener('visibilitychange', () => {
   if (!trainer.tune) return;
-  if (document.hidden) { trainer.listener.stop(); if (trainer.run) trainer.toggle(); else trainer.controls(); } else trainer.keepAwake();
+  if (document.hidden) { trainer.listener.stop(); if (trainer.run) trainer.toggle(); else trainer.controls(); }
+  else { trainer.keepAwake(); if (store.listen) trainer.listen(true); }
 });
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 store.ready ? home() : setup('sit');
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// A new release installs in the background, then the page reloads itself as soon
+// as that will not interrupt anything.
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker;
+  let stale = false, had = !!sw.controller;
+  const apply = () => {
+    if (stale && !trainer.run && !stopCheck && !$('settings').open) { stale = false; location.reload(); }
+  };
+  sw.addEventListener('controllerchange', () => { stale = had; had = true; apply(); });
+  sw.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); apply(); });
+    setInterval(() => { check(); apply(); }, 60000);
+  }).catch(() => {});
+}

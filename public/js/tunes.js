@@ -10,6 +10,9 @@
 
 export const NOTES = ['D', '1', '2', '3', '4', '5', '6', '7', '8'];
 export const MIDI = { D: 50, 1: 57, 2: 58, 3: 60, 4: 62, 5: 64, 6: 65, 7: 67, 8: 69 };
+// The ding and the three pads nearest your belly are played with the thumb, the rest with
+// the index finger. A common habit among teachers, not a hard rule.
+export const thumb = n => ['D', '1', '2', '3'].includes(n);
 export const freq = n => 440 * 2 ** ((MIDI[n] - 69) / 12);
 
 export const TUNES = [
@@ -162,16 +165,7 @@ export function buildSequence(tune, sel, mirror = false) {
   return { events, total: t };
 }
 
-/** Guided route: learn a piece, join it to what came before, then the whole. */
-export function buildPlan(tune) {
-  const plan = [];
-  const n = tune.phrases.length;
-  for (let i = 0; i < n; i++) {
-    const one = n === 1 ? 'all' : [i, i];
-    plan.push({ mode: 'watch', sel: one }, { mode: 'step', sel: one }, { mode: 'loop', sel: one, speed: 40 });
-    if (i > 0 && i < n - 1) plan.push({ mode: 'loop', sel: [0, i], speed: 40 });
-  }
-  if (n > 1) plan.push({ mode: 'step', sel: 'all' }, { mode: 'loop', sel: 'all', speed: 40 });
-  plan.push({ mode: 'loop', sel: 'all', speed: 60 }, { mode: 'memory', sel: 'all' }, { mode: 'loop', sel: 'all', speed: 80 });
-  return plan;
+/** Guided route, always over the whole tune. Single pieces are there to pick by hand. */
+export function buildPlan() {
+  return [{ mode: 'loop', sel: 'all', speed: 60 }, { mode: 'memory', sel: 'all' }, { mode: 'loop', sel: 'all', speed: 80 }];
 }
