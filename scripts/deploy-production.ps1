@@ -27,10 +27,9 @@ if ((git rev-list --count HEAD..origin/main) -ne "0") { Write-Host "origin/main 
 $expectedRef = git rev-parse --short=12 HEAD
 
 if (-not $SkipTests) {
-    Write-Host "=== Tests (npm test) ===" -ForegroundColor Cyan
-    $ErrorActionPreference = "Continue"
-    npm test
-    if ($LASTEXITCODE -ne 0) { Write-Host "Tests failed: not deploying." -ForegroundColor Red; exit 1 }
+    Write-Host "=== Gate (scripts/gate.sh) ===" -ForegroundColor Cyan
+    & "$PSScriptRoot/run-gate.ps1"
+    if ($LASTEXITCODE -ne 0) { Write-Host "Gate failed: not deploying." -ForegroundColor Red; exit 1 }
 }
 
 . "$PSScriptRoot/op-auth.ps1"

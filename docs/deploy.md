@@ -1,5 +1,7 @@
 # Deploying to handpan.paolodona.com
 
+How to deploy: [DEPLOYING.md](DEPLOYING.md). This page covers the server setup and troubleshooting.
+
 Same pattern as the other apps on the Hetzner VPS:
 
 - **Cloudflare** is in front (proxied, SSL mode Full, Always Use HTTPS).
@@ -33,7 +35,8 @@ It must be served over HTTPS, or the phone blocks the microphone and offline use
 Commit, push `main`, then:
 
 ```powershell
-scripts/deploy-production.ps1              # tests, build and restart on the VPS, verify
+scripts/deploy.sh                          # Linux/macOS
+scripts/deploy-production.ps1              # Windows: tests, build and restart on the VPS, verify
 scripts/deploy-production.ps1 -SkipTests
 ```
 

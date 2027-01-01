@@ -6,7 +6,7 @@ Progress is saved on the phone. Microphone audio never leaves it.
 
 ## Deploy to handpan.paolodona.com
 
-Commit, push `main`, then run `scripts/deploy-production.ps1`. Setup and details: [docs/deploy.md](docs/deploy.md).
+Commit, push `main`, then run `scripts/deploy.sh` (Linux/macOS) or `scripts/deploy-production.ps1` (Windows): see [docs/DEPLOYING.md](docs/DEPLOYING.md). Server setup and details: [docs/deploy.md](docs/deploy.md).
 Phones update on their own: an open app checks every minute and on return, then reloads
 once nothing is playing. No cache clearing.
 
